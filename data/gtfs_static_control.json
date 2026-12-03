@@ -19,8 +19,8 @@
   "lastCheckedAt": "2026-12-03T07:00:40.964Z",
   "lastScheduledCheckKey": "2026-12-03T02:00",
   "lastChangeDetectedAt": "2026-12-03T07:00:40.964Z",
-  "lastRebuildRequestedAt": "2026-11-27T07:00:42.781Z",
-  "lastRebuildRequestStatus": "index-built",
+  "lastRebuildRequestedAt": "2026-12-03T07:00:43.578Z",
+  "lastRebuildRequestStatus": "workflow-dispatched",
   "remote": {
     "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
     "etag": "0x8DF50D5B7F744F8",
