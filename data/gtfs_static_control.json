@@ -16,46 +16,48 @@
       "time": "02:00"
     }
   ],
-  "lastCheckedAt": "2026-12-07T07:00:40.782Z",
+  "lastCheckedAt": "2026-12-07T07:00:59.758Z",
   "lastScheduledCheckKey": "2026-12-07T02:00",
   "lastChangeDetectedAt": "2026-12-07T07:00:40.782Z",
   "lastRebuildRequestedAt": "2026-12-07T07:00:43.141Z",
-  "lastRebuildRequestStatus": "workflow-dispatched",
+  "lastRebuildRequestStatus": "index-built",
   "remote": {
     "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
     "etag": "0x8DF53BFC3CA679B",
     "lastModified": "Sun, 06 Dec 2026 17:38:39 GMT",
     "contentLength": 35959893,
-    "sha256": "b148a8f81216f740a0e76c4e78326f706326622e1611075be1735369fae40dcf"
+    "sha256": "b148a8f81216f740a0e76c4e78326f706326622e1611075be1735369fae40dcf",
+    "downloadedAt": "2026-12-07T07:00:59.758Z"
   },
   "index": {
-    "generatedAt": "2026-12-04T07:02:13.821Z",
+    "generatedAt": "2026-12-07T07:02:38.585Z",
     "feedVersion": "S1000531",
-    "feedStartDate": "20261204",
+    "feedStartDate": "20261206",
     "feedEndDate": "20261220",
-    "tripCount": 87710,
+    "tripCount": 86996,
     "stopCount": 5841,
     "sourceRemote": {
       "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
-      "etag": "0x8DF51A211C20ECA",
-      "lastModified": "Fri, 04 Dec 2026 01:01:03 GMT",
-      "contentLength": 36030742,
-      "sha256": "47438cfa7c2d0d110b1a1887c310709c5c1b6427bfc6b091ea7f56aa6652ead1",
-      "downloadedAt": "2026-12-04T07:01:00.583Z"
+      "etag": "0x8DF53BFC3CA679B",
+      "lastModified": "Sun, 06 Dec 2026 17:38:39 GMT",
+      "contentLength": 35959893,
+      "sha256": "b148a8f81216f740a0e76c4e78326f706326622e1611075be1735369fae40dcf",
+      "downloadedAt": "2026-12-07T07:00:59.758Z"
     }
   },
   "official": {
     "feedVersion": "S1000531",
     "feedStartDate": "20261206",
     "feedEndDate": "20261220",
+    "verifiedAt": "2026-12-07T07:00:59.758Z",
     "remote": {
       "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
       "etag": "0x8DF53BFC3CA679B",
       "lastModified": "Sun, 06 Dec 2026 17:38:39 GMT",
       "contentLength": 35959893,
-      "sha256": "b148a8f81216f740a0e76c4e78326f706326622e1611075be1735369fae40dcf"
-    },
-    "verifiedAt": "2026-12-07T07:00:40.782Z"
+      "sha256": "b148a8f81216f740a0e76c4e78326f706326622e1611075be1735369fae40dcf",
+      "downloadedAt": "2026-12-07T07:00:59.758Z"
+    }
   },
   "lastAttemptAt": "2026-12-07T07:00:38.773Z",
   "lastCheckError": "",
@@ -67,5 +69,5 @@
     "indexGeneratedAt": "2026-12-04T07:02:13.821Z"
   },
   "lastRebuildError": "",
-  "lastBuiltAt": "2026-12-04T07:02:14.499Z"
+  "lastBuiltAt": "2026-12-07T07:02:39.336Z"
 }
