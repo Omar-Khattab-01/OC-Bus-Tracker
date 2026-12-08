@@ -1,6 +1,5 @@
 (function () {
   const HOME_PATH = '/';
-  const SITE_DISCLAIMER = 'This is an independent, unofficial website and is not affiliated with, endorsed by, or maintained by OC Transpo or the City of Ottawa. Information is provided for convenience only. Users should verify all information through official OC Transpo sources.';
   const TIME_ZONE = 'America/Toronto';
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   const ANCHOR_SUNDAY_UTC = Date.UTC(2026, 3, 26);
@@ -183,16 +182,30 @@
         grid-column: 1;
         min-width: 0;
         margin: 0;
-        padding: 12px 18px;
+        padding: 4px 18px;
         border-top: 1px solid rgba(255, 255, 255, 0.12);
         background: rgba(10, 14, 18, 0.54);
         color: #d7dde6;
         font-size: 12px;
         line-height: 1.5;
-        overflow-wrap: break-word;
+        text-align: center;
       }
 
-      .oc-site-disclaimer p { margin: 0; }
+      .oc-site-disclaimer a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .oc-site-disclaimer a:hover { color: #fff; }
+
+      .oc-site-disclaimer a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
 
       .main.oc-has-site-disclaimer {
         grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
@@ -466,7 +479,7 @@
   }
 
   function injectSiteDisclaimer() {
-    if (document.getElementById('ocSiteDisclaimer')) return;
+    if (isDisclaimerPage() || document.getElementById('ocSiteDisclaimer')) return;
     const supportFooter = document.querySelector('.main-support-footer, .oc-support-footer');
     const container = supportFooter?.parentElement || document.querySelector('.app');
     if (!container) return;
@@ -475,9 +488,10 @@
     footer.id = 'ocSiteDisclaimer';
     footer.className = 'oc-site-disclaimer';
     footer.setAttribute('aria-label', 'Website disclaimer');
-    const paragraph = document.createElement('p');
-    paragraph.textContent = SITE_DISCLAIMER;
-    footer.appendChild(paragraph);
+    const link = document.createElement('a');
+    link.href = window.location.protocol === 'file:' ? 'disclaimer.html' : '/disclaimer';
+    link.textContent = 'Disclaimer';
+    footer.appendChild(link);
     container.classList.add('oc-has-site-disclaimer');
     container.insertBefore(footer, supportFooter?.nextSibling || null);
   }
@@ -489,6 +503,10 @@
   function isSupportPage() {
     const pathname = String(window.location.pathname || '').toLowerCase();
     return pathname === '/support' || pathname.endsWith('/support') || pathname.endsWith('/support.html');
+  }
+
+  function isDisclaimerPage() {
+    return /(?:^|\/)disclaimer(?:\.html)?\/?$/i.test(String(window.location.pathname || ''));
   }
 
   function readLocalStorageValue(key) {
@@ -574,7 +592,7 @@
   async function initSupportMessage() {
     updateSupportLinks();
     if (window.OCSupport) await window.OCSupport.ready;
-    if (isSupportPage() || document.getElementById('ocSupportMessageOverlay')) return;
+    if (isSupportPage() || isDisclaimerPage() || document.getElementById('ocSupportMessageOverlay')) return;
 
     if (new URLSearchParams(window.location.search || '').get('showSupportMessage') === '1') {
       writeLocalStorageValue(SUPPORT_MESSAGE_DISMISS_UNTIL_KEY, '0');

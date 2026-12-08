@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disclaimer | OC OPERATORS TOOLS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(218, 41, 28, 0.28), transparent 38%),
+        linear-gradient(180deg, #141920, #0f1318);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      width: min(980px, 100%);
+      min-height: calc(100vh - 40px);
+      min-height: calc(100dvh - 40px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      background: #14191f;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(110deg, rgba(218, 41, 28, 0.16), rgba(15, 17, 21, 0.35));
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .badge {
+      display: grid;
+      place-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #da291c;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 32px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .title p { margin: 5px 0 0; color: #d7dde6; font-size: 13px; }
+    .header-link {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      color: #f8fafc;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .header-link:hover { background: rgba(255, 255, 255, 0.08); }
+    a:focus-visible { outline: 2px solid #f8fafc; outline-offset: 4px; }
+    .disclaimer-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+    .disclaimer-content p {
+      max-width: 70ch;
+      margin: 0 auto 20px;
+      color: #d7dde6;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-wrap: break-word;
+    }
+    .disclaimer-content p:last-child { margin-bottom: 0; }
+    .disclaimer-content a { color: #b2cfff; text-underline-offset: 3px; }
+    @media (max-width: 640px) {
+      body { padding: 8px; }
+      .app {
+        min-height: calc(100vh - 16px);
+        min-height: calc(100dvh - 16px);
+        border-radius: 18px;
+      }
+      .header { flex-wrap: wrap; padding: 16px; }
+      h1 { font-size: 28px; }
+      .disclaimer-content { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="badge">OC</div>
+        <div class="title">
+          <h1>Disclaimer</h1>
+          <p>OC OPERATORS TOOLS</p>
+        </div>
+      </div>
+      <a class="header-link" href="/">Back to Lookup</a>
+    </header>
+    <main class="disclaimer-content">
+      <p>This is an independent, unofficial website and is not affiliated with, endorsed by, or maintained by OC Transpo or the City of Ottawa.</p>
+      <p>Information is provided for convenience only.</p>
+      <p>Users should verify all information through <a href="https://www.octranspo.com/en/">official OC Transpo sources</a>.</p>
+    </main>
+  </div>
+  <script src="/oc-header.js"></script>
+</body>
+</html>

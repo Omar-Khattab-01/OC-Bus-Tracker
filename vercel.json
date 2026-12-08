@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/disclaimer",
+      "destination": "/disclaimer.html"
+    },
+    {
       "source": "/winter-paddles",
       "destination": "/api/winter-paddles"
     },

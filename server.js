@@ -4439,6 +4439,9 @@ app.get('/booking-boards', (_req, res) => {
 app.get('/support', (_req, res) => {
   sendHtmlNoCache(res, path.join(__dirname, 'public', 'support.html'));
 });
+app.get('/disclaimer', (_req, res) => {
+  sendHtmlNoCache(res, path.join(__dirname, 'public', 'disclaimer.html'));
+});
 app.get('/booking-board-admin', (_req, res) => {
   sendHtmlNoCache(res, path.join(__dirname, 'public', 'booking-board-admin.html'));
 });

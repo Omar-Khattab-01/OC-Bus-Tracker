@@ -10,7 +10,7 @@ const PUBLIC = path.join(__dirname, '../public');
 const script = fs.readFileSync(path.join(PUBLIC, 'oc-header.js'), 'utf8');
 const DISCLAIMER = 'This is an independent, unofficial website and is not affiliated with, endorsed by, or maintained by OC Transpo or the City of Ottawa. Information is provided for convenience only. Users should verify all information through official OC Transpo sources.';
 
-function page(footerClass) {
+function page(footerClass, location = { protocol: 'http:', pathname: '/' }) {
   const nodes = new Map();
   function element(tag) {
     const classes = new Set();
@@ -45,19 +45,23 @@ function page(footerClass) {
       if (selector === '.app') return app;
       return null;
     },
+    querySelectorAll() { return []; },
   };
-  const context = vm.createContext({ document, window: { location: { protocol: 'http:' } } });
+  const context = vm.createContext({ document, window: { location } });
   vm.runInContext(script, context);
   return { nodes, head, app, main, supportFooter, context };
 }
 
 for (const footerClass of ['main-support-footer', 'oc-support-footer', null]) {
-  test(`the shared disclaimer uses the exact requested wording with ${footerClass || 'no support footer'}`, () => {
+  test(`the shared footer contains only a disclaimer link with ${footerClass || 'no support footer'}`, () => {
     const p = page(footerClass);
     const footer = p.nodes.get('ocSiteDisclaimer');
     assert.equal(footer.tag, 'footer');
     assert.equal(footer.attributes['aria-label'], 'Website disclaimer');
-    assert.equal(footer.children[0].textContent, DISCLAIMER);
+    assert.equal(footer.children.length, 1);
+    assert.equal(footer.children[0].tag, 'a');
+    assert.equal(footer.children[0].textContent, 'Disclaimer');
+    assert.equal(footer.children[0].href, '/disclaimer');
     assert.equal(footer.parentElement, p.supportFooter?.parentElement || p.app);
     assert.ok(footer.parentElement.classList.contains('oc-has-site-disclaimer'));
     assert.notEqual(footer.parentElement, p.supportFooter);
@@ -67,14 +71,58 @@ for (const footerClass of ['main-support-footer', 'oc-support-footer', null]) {
   });
 }
 
-test('supporter suppression never hides the disclaimer, and lookup reserves a separate footer row', () => {
+test('file previews link to the sibling disclaimer HTML file', () => {
+  const p = page('main-support-footer', { protocol: 'file:', pathname: '/public/index.html' });
+  assert.equal(p.nodes.get('ocSiteDisclaimer').children[0].href, 'disclaimer.html');
+});
+
+test('the disclaimer page has no self-link or support popup', async () => {
+  for (const pathname of ['/disclaimer', '/disclaimer/', '/disclaimer.html', '/public/disclaimer.html']) {
+    const p = page(null, { protocol: 'http:', pathname });
+    assert.equal(p.nodes.get('ocSiteDisclaimer'), undefined, pathname);
+    await p.head.children.find((node) => node.tag === 'script').onload();
+    assert.equal(p.nodes.get('ocSupportMessageOverlay'), undefined, pathname);
+  }
+});
+
+test('supporter suppression never hides the disclaimer link, and lookup reserves a compact footer row', () => {
   const p = page('main-support-footer');
   const styles = p.nodes.get('ocSharedHeaderStyles').textContent;
   const supporterRule = styles.match(/\.oc-is-supporter #supportBanner,[\s\S]*?\}/)[0];
   assert.doesNotMatch(supporterRule, /oc-site-disclaimer|oc-has-site-disclaimer/);
   assert.match(styles, /\.main\.oc-has-site-disclaimer\s*\{\s*grid-template-rows:\s*auto auto minmax\(0, 1fr\) auto auto auto;/);
   assert.match(styles, /\.oc-site-disclaimer\s*\{[^}]*min-width:\s*0;/);
+  assert.match(styles, /\.oc-site-disclaimer a\s*\{[^}]*min-height:\s*32px;/);
   assert.match(styles, /\.main\.oc-has-site-disclaimer > \.oc-site-disclaimer\s*\{\s*grid-row:\s*6;/);
+});
+
+test('the dedicated page preserves the full wording and spells information correctly', () => {
+  const html = fs.readFileSync(path.join(PUBLIC, 'disclaimer.html'), 'utf8');
+  const text = html.match(/<main class="disclaimer-content">([\s\S]*?)<\/main>/)[1]
+    .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(text, DISCLAIMER);
+  assert.equal((text.match(/information/gi) || []).length, 2);
+  assert.match(html, /<title>Disclaimer \| OC OPERATORS TOOLS<\/title>/);
+  assert.match(html, /href="\/">Back to Lookup<\/a>/);
+  assert.match(html, /href="https:\/\/www\.octranspo\.com\/en\/"/);
+  assert.match(html, /<script src="\/oc-header\.js"><\/script>/);
+  assert.doesNotMatch(script, /This is an independent, unofficial website/);
+});
+
+test('the clean disclaimer route is configured locally and for production', () => {
+  const server = fs.readFileSync(path.join(PUBLIC, '../server.js'), 'utf8');
+  assert.match(server, /app\.get\('\/disclaimer',[\s\S]*?sendHtmlNoCache\(res, path\.join\(__dirname, 'public', 'disclaimer\.html'\)\);/);
+  const config = JSON.parse(fs.readFileSync(path.join(PUBLIC, '../vercel.json'), 'utf8'));
+  assert.ok(config.rewrites.some((route) => route.source === '/disclaimer' && route.destination === '/disclaimer.html'));
+});
+
+test('only the disclaimer message is centered below the top header', () => {
+  const html = fs.readFileSync(path.join(PUBLIC, 'disclaimer.html'), 'utf8');
+  const bodyStyle = html.match(/body\s*\{([^}]+)\}/)[1];
+  assert.doesNotMatch(bodyStyle, /place-items:\s*center/);
+  assert.match(html, /\.app\s*\{[^}]*display:\s*grid;[^}]*min-height:\s*calc\(100dvh - 40px\);/);
+  assert.match(html, /\.disclaimer-content\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*center;[^}]*text-align:\s*center;/);
+  assert.match(html, /\.disclaimer-content p\s*\{[^}]*max-width:\s*70ch;[^}]*margin:\s*0 auto 20px;/);
 });
 
 test('all public page templates load the shared disclaimer and donation wording remains intact', () => {
