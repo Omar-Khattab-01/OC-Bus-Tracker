@@ -1,5 +1,6 @@
 (function () {
   const HOME_PATH = '/';
+  const SITE_DISCLAIMER = 'This is an independent, unofficial website and is not affiliated with, endorsed by, or maintained by OC Transpo or the City of Ottawa. Information is provided for convenience only. Users should verify all information through official OC Transpo sources.';
   const TIME_ZONE = 'America/Toronto';
   const MS_PER_DAY = 24 * 60 * 60 * 1000;
   const ANCHOR_SUNDAY_UTC = Date.UTC(2026, 3, 26);
@@ -177,6 +178,27 @@
       .oc-support-footer a:hover {
         text-decoration: underline;
       }
+
+      .oc-site-disclaimer {
+        grid-column: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 12px 18px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(10, 14, 18, 0.54);
+        color: #d7dde6;
+        font-size: 12px;
+        line-height: 1.5;
+        overflow-wrap: break-word;
+      }
+
+      .oc-site-disclaimer p { margin: 0; }
+
+      .main.oc-has-site-disclaimer {
+        grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+      }
+
+      .main.oc-has-site-disclaimer > .oc-site-disclaimer { grid-row: 6; }
 
       .oc-support-message-overlay[hidden] {
         display: none;
@@ -443,6 +465,23 @@
     app.insertBefore(buildMetaBar(), header);
   }
 
+  function injectSiteDisclaimer() {
+    if (document.getElementById('ocSiteDisclaimer')) return;
+    const supportFooter = document.querySelector('.main-support-footer, .oc-support-footer');
+    const container = supportFooter?.parentElement || document.querySelector('.app');
+    if (!container) return;
+
+    const footer = document.createElement('footer');
+    footer.id = 'ocSiteDisclaimer';
+    footer.className = 'oc-site-disclaimer';
+    footer.setAttribute('aria-label', 'Website disclaimer');
+    const paragraph = document.createElement('p');
+    paragraph.textContent = SITE_DISCLAIMER;
+    footer.appendChild(paragraph);
+    container.classList.add('oc-has-site-disclaimer');
+    container.insertBefore(footer, supportFooter?.nextSibling || null);
+  }
+
   function getSupportPath() {
     return window.location.protocol === 'file:' ? 'support.html' : '/support';
   }
@@ -572,6 +611,7 @@
   ensureHeaderStyles();
   makeBrandClickable();
   injectMetaBar();
+  injectSiteDisclaimer();
   const supportScript = document.createElement('script');
   supportScript.src = window.location.protocol === 'file:' ? 'support-status.js' : '/support-status.js';
   supportScript.onload = initSupportMessage;
