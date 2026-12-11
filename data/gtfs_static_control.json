@@ -16,46 +16,48 @@
       "time": "02:00"
     }
   ],
-  "lastCheckedAt": "2026-12-11T07:00:40.871Z",
+  "lastCheckedAt": "2026-12-11T07:01:04.960Z",
   "lastScheduledCheckKey": "2026-12-11T02:00",
   "lastChangeDetectedAt": "2026-12-11T07:00:40.871Z",
   "lastRebuildRequestedAt": "2026-12-11T07:00:44.273Z",
-  "lastRebuildRequestStatus": "workflow-dispatched",
+  "lastRebuildRequestStatus": "index-built",
   "remote": {
     "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
     "etag": "0x8DF573CE3800813",
     "lastModified": "Fri, 11 Dec 2026 04:11:53 GMT",
     "contentLength": 37254095,
-    "sha256": "b3d4afd3fef404c7a8c545f1b1b1e3f209d00b36eb35bdd51d050010966a8d8f"
+    "sha256": "b3d4afd3fef404c7a8c545f1b1b1e3f209d00b36eb35bdd51d050010966a8d8f",
+    "downloadedAt": "2026-12-11T07:01:04.960Z"
   },
   "index": {
-    "generatedAt": "2026-12-08T07:02:07.552Z",
-    "feedVersion": "S1000531--",
-    "feedStartDate": "20261206",
+    "generatedAt": "2026-12-11T07:02:40.516Z",
+    "feedVersion": "S1000532--",
+    "feedStartDate": "20261211",
     "feedEndDate": "20270123",
-    "tripCount": 112680,
-    "stopCount": 11537,
+    "tripCount": 105254,
+    "stopCount": 11536,
     "sourceRemote": {
       "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
-      "etag": "0x8DF54D47D3A5EC2",
-      "lastModified": "Tue, 08 Dec 2026 02:39:32 GMT",
-      "contentLength": 43824871,
-      "sha256": "9ea779af90088c5f380ea98981cbbdfd16e2b4ab7550f59699330cdbb091b7d6",
-      "downloadedAt": "2026-12-08T07:00:59.977Z"
+      "etag": "0x8DF573CE3800813",
+      "lastModified": "Fri, 11 Dec 2026 04:11:53 GMT",
+      "contentLength": 37254095,
+      "sha256": "b3d4afd3fef404c7a8c545f1b1b1e3f209d00b36eb35bdd51d050010966a8d8f",
+      "downloadedAt": "2026-12-11T07:01:04.960Z"
     }
   },
   "official": {
     "feedVersion": "S1000532--",
     "feedStartDate": "20261211",
     "feedEndDate": "20270123",
+    "verifiedAt": "2026-12-11T07:01:04.960Z",
     "remote": {
       "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
       "etag": "0x8DF573CE3800813",
       "lastModified": "Fri, 11 Dec 2026 04:11:53 GMT",
       "contentLength": 37254095,
-      "sha256": "b3d4afd3fef404c7a8c545f1b1b1e3f209d00b36eb35bdd51d050010966a8d8f"
-    },
-    "verifiedAt": "2026-12-11T07:00:40.871Z"
+      "sha256": "b3d4afd3fef404c7a8c545f1b1b1e3f209d00b36eb35bdd51d050010966a8d8f",
+      "downloadedAt": "2026-12-11T07:01:04.960Z"
+    }
   },
   "lastAttemptAt": "2026-12-11T07:00:38.562Z",
   "lastCheckError": "",
@@ -67,5 +69,5 @@
     "indexGeneratedAt": "2026-12-08T07:02:07.552Z"
   },
   "lastRebuildError": "",
-  "lastBuiltAt": "2026-12-08T07:02:08.272Z"
+  "lastBuiltAt": "2026-12-11T07:02:41.375Z"
 }
