@@ -215,6 +215,30 @@ test('building records source provenance and does not replace a newer official c
   await assert.rejects(execFile(process.execPath, ['tools/build_gtfs_static_index.js', zip, output, metadata]), /fingerprint/);
 });
 
+test('the download CLI follows the official export even when its version or coverage goes backwards', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gtfs-download-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const source = path.join(dir, 'official.zip');
+  const output = path.join(dir, 'download.zip');
+  const metadata = path.join(dir, 'metadata.json');
+  const preload = path.join(dir, 'fetch.cjs');
+  const script = path.resolve('tools/download_gtfs_static.js');
+  fs.writeFileSync(source, ZIP);
+  fs.writeFileSync(preload, `global.fetch = async () => new Response(require('node:fs').readFileSync(${JSON.stringify(source)}));\n`);
+  fs.mkdirSync(path.join(dir, 'data'));
+
+  for (const feedVersion of ['S1000527', 'S1000532', 'S1000532--']) {
+    fs.writeFileSync(path.join(dir, 'data', 'gtfs_static_index.json.gz'), zlib.gzipSync(JSON.stringify({
+      meta: { feedInfo: { feed_version: feedVersion, feed_end_date: '20270123' } },
+    })));
+    await execFile(process.execPath, ['--require', preload, script, output, metadata], { cwd: dir });
+    assert.deepEqual(fs.readFileSync(output), ZIP);
+    const recorded = JSON.parse(fs.readFileSync(metadata, 'utf8'));
+    assert.deepEqual(recorded.feed, await inspectFeed(ZIP));
+    assert.equal(recorded.remote.sha256, crypto.createHash('sha256').update(ZIP).digest('hex'));
+  }
+});
+
 test('the production daily schedule and workflow preserve provenance without a post-build HEAD', () => {
   const control = require('../data/gtfs_static_control.json');
   assert.equal(control.enabled, true);
