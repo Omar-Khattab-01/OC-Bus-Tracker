@@ -16,7 +16,7 @@
       "time": "02:00"
     }
   ],
-  "lastCheckedAt": "2026-12-24T02:12:29.247Z",
+  "lastCheckedAt": "2026-12-24T03:29:08.381Z",
   "lastScheduledCheckKey": "2026-12-23T02:00",
   "lastChangeDetectedAt": "2026-12-24T02:11:51.332Z",
   "lastRebuildRequestedAt": "2026-12-24T02:12:08.056Z",
@@ -26,8 +26,7 @@
     "etag": "0x8DF614CA8AAD68B",
     "lastModified": "Wed, 23 Dec 2026 23:29:58 GMT",
     "contentLength": 39099252,
-    "sha256": "cd61d70ad48ac2b8f6f531fca7e4bf715918ab5ad63d227aa77d114718a9d8ff",
-    "downloadedAt": "2026-12-24T02:12:29.247Z"
+    "sha256": "cd61d70ad48ac2b8f6f531fca7e4bf715918ab5ad63d227aa77d114718a9d8ff"
   },
   "index": {
     "generatedAt": "2026-12-24T02:13:41.512Z",
@@ -49,24 +48,23 @@
     "feedVersion": "S1000535",
     "feedStartDate": "20261224",
     "feedEndDate": "20270124",
-    "verifiedAt": "2026-12-24T02:12:29.247Z",
     "remote": {
       "url": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
       "etag": "0x8DF614CA8AAD68B",
       "lastModified": "Wed, 23 Dec 2026 23:29:58 GMT",
       "contentLength": 39099252,
-      "sha256": "cd61d70ad48ac2b8f6f531fca7e4bf715918ab5ad63d227aa77d114718a9d8ff",
-      "downloadedAt": "2026-12-24T02:12:29.247Z"
-    }
+      "sha256": "cd61d70ad48ac2b8f6f531fca7e4bf715918ab5ad63d227aa77d114718a9d8ff"
+    },
+    "verifiedAt": "2026-12-24T03:29:08.381Z"
   },
-  "lastAttemptAt": "2026-12-24T02:11:49.238Z",
+  "lastAttemptAt": "2026-12-24T03:29:06.356Z",
   "lastCheckError": "",
   "realtime": {
-    "checkedAt": "2026-12-24T02:11:50.174Z",
-    "withTrip": 249,
-    "matched": 247,
-    "matchRate": 0.9919678714859438,
-    "indexGeneratedAt": "2026-12-20T06:56:06.968Z"
+    "checkedAt": "2026-12-24T03:29:07.271Z",
+    "withTrip": 188,
+    "matched": 6,
+    "matchRate": 0.031914893617021274,
+    "indexGeneratedAt": "2026-12-24T02:13:41.512Z"
   },
   "lastRebuildError": "",
   "lastBuiltAt": "2026-12-24T02:13:42.180Z"
