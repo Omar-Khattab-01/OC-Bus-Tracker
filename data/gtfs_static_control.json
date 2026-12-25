@@ -16,8 +16,8 @@
       "time": "02:00"
     }
   ],
-  "lastCheckedAt": "2026-12-24T07:00:40.901Z",
-  "lastScheduledCheckKey": "2026-12-24T02:00",
+  "lastCheckedAt": "2026-12-25T07:00:40.678Z",
+  "lastScheduledCheckKey": "2026-12-25T02:00",
   "lastChangeDetectedAt": "2026-12-24T02:11:51.332Z",
   "lastRebuildRequestedAt": "2026-12-24T02:12:08.056Z",
   "lastRebuildRequestStatus": "index-built",
@@ -55,15 +55,15 @@
       "contentLength": 39099252,
       "sha256": "cd61d70ad48ac2b8f6f531fca7e4bf715918ab5ad63d227aa77d114718a9d8ff"
     },
-    "verifiedAt": "2026-12-24T07:00:40.901Z"
+    "verifiedAt": "2026-12-25T07:00:40.678Z"
   },
-  "lastAttemptAt": "2026-12-24T07:00:38.534Z",
+  "lastAttemptAt": "2026-12-25T07:00:38.703Z",
   "lastCheckError": "",
   "realtime": {
-    "checkedAt": "2026-12-24T07:00:39.694Z",
-    "withTrip": 28,
-    "matched": 1,
-    "matchRate": 0.03571428571428571,
+    "checkedAt": "2026-12-25T07:00:39.717Z",
+    "withTrip": 29,
+    "matched": 24,
+    "matchRate": 0.8275862068965517,
     "indexGeneratedAt": "2026-12-24T02:13:41.512Z"
   },
   "lastRebuildError": "",
