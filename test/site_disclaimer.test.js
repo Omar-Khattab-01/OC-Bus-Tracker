@@ -47,10 +47,34 @@ function page(footerClass, location = { protocol: 'http:', pathname: '/' }) {
     },
     querySelectorAll() { return []; },
   };
-  const context = vm.createContext({ document, window: { location } });
+  const context = vm.createContext({ document, window: { location, OCPaddleSeason: require('../public/paddle-season') } });
   vm.runInContext(script, context);
   return { nodes, head, app, main, supportFooter, context };
 }
+
+test('the header shows actual holiday paddle service for today, tomorrow, and the next day', () => {
+  const { getPaddleOutlook } = page(null).context.window.__ocHeaderDebug;
+  const christmas = getPaddleOutlook(new Date('2026-12-25T17:00:00Z'));
+  assert.deepEqual(Array.from(christmas, (day) => day.label), ['Today', 'Tomorrow', 'Next day']);
+  assert.deepEqual(Array.from(christmas, (day) => day.serviceLabel), ['Sunday paddles', 'Saturday paddles', 'Sunday paddles']);
+  const special = getPaddleOutlook(new Date('2026-12-27T17:00:00Z'));
+  assert.deepEqual(Array.from(special, (day) => day.serviceDay), ['sunday', 'special_service', 'reduced_week']);
+  assert.equal(special[1].serviceLabel, 'Special service');
+  assert.equal(special[1].pending, true);
+  assert.equal(special[1].dateLabel, 'Monday, Dec 28, 2026');
+  assert.equal(special[2].pending, false);
+});
+
+test('header paddle dates follow Ottawa midnight and calendar days across DST', () => {
+  const { getPaddleOutlook } = page(null).context.window.__ocHeaderDebug;
+  assert.equal(getPaddleOutlook(new Date('2026-12-25T04:59:59Z'))[0].serviceDay, 'reduced_week');
+  assert.equal(getPaddleOutlook(new Date('2026-12-25T05:00:00Z'))[0].serviceDay, 'sunday');
+  const march = getPaddleOutlook(new Date('2027-03-13T17:00:00Z'));
+  assert.deepEqual(Array.from(march, (day) => day.serviceDay), ['saturday', 'sunday', 'reduced_week']);
+  assert.equal(march[2].dateLabel, 'Monday, Mar 15, 2027');
+  assert.equal(getPaddleOutlook(new Date('2027-03-26T16:00:00Z'))[0].serviceDay, 'sunday');
+  assert.equal(getPaddleOutlook(new Date('2027-03-29T16:00:00Z'))[0].serviceDay, 'reduced_week');
+});
 
 for (const footerClass of ['main-support-footer', 'oc-support-footer', null]) {
   test(`the shared footer contains only a disclaimer link with ${footerClass || 'no support footer'}`, () => {

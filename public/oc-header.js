@@ -132,6 +132,76 @@
         color: inherit;
       }
 
+      .oc-meta-dates {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .oc-paddle-outlook {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        flex: 1 0 100%;
+        min-width: 0;
+      }
+
+      .oc-paddle-day {
+        min-width: 0;
+        padding: 7px 10px;
+        border: 1px solid rgba(158, 194, 255, 0.15);
+        border-radius: 12px;
+        background: rgba(15, 18, 24, 0.48);
+        color: #d7dde6;
+      }
+
+      .oc-paddle-day.is-today {
+        border-color: rgba(255, 179, 72, 0.4);
+        background: linear-gradient(135deg, rgba(255, 179, 72, 0.12), rgba(15, 18, 24, 0.65));
+        color: #ffcf85;
+      }
+
+      .oc-paddle-day-label {
+        display: block;
+        margin-bottom: 3px;
+        color: #a9b7ca;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .oc-paddle-day.is-today .oc-paddle-day-label { color: #ffcf85; }
+      .oc-paddle-day.is-today .oc-paddle-day-label::before {
+        content: '';
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: #ffb348;
+        vertical-align: 1px;
+      }
+
+      .oc-paddle-day-service {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      .oc-paddle-day-pending {
+        display: block;
+        margin-top: 2px;
+        color: #b9c3d0;
+        font-size: 10px;
+        line-height: 1.3;
+      }
+
       .oc-meta-pill {
         display: inline-flex;
         align-items: center;
@@ -342,16 +412,13 @@
 
       @media (max-width: 640px) {
         .oc-meta-bar {
-          flex-wrap: nowrap;
+          flex-wrap: wrap;
           gap: 6px;
           padding: 7px 10px;
-          overflow-x: auto;
-          scrollbar-width: none;
         }
 
-        .oc-meta-bar::-webkit-scrollbar {
-          display: none;
-        }
+        .oc-meta-dates { gap: 5px; }
+        .oc-paddle-day { padding: 7px 8px; }
 
         .oc-meta-pill {
           flex: 0 0 auto;
@@ -437,22 +504,73 @@
   }
 
   function buildMetaBar() {
+    const bar = document.createElement('div');
+    bar.id = 'ocMetaBar';
+    bar.className = 'oc-meta-bar';
+    bar.setAttribute('aria-label', 'OC week, pay, and paddle service information');
+    bar.innerHTML = `
+      <div id="ocMetaDates" class="oc-meta-dates">${buildMetaDates()}</div>
+      <div id="ocPaddleOutlook" class="oc-paddle-outlook" role="group" aria-label="Paddles for today and the next two days">${buildPaddleOutlook()}</div>
+    `;
+    return bar;
+  }
+
+  function buildMetaDates() {
     const todayParts = getTorontoDateParts(new Date());
     const tomorrowParts = addDaysParts(todayParts, 1);
     const payDateParts = findNextPayDateParts(todayParts);
     const todayWeek = `${DAY_NAMES[todayParts.weekday] || todayParts.weekday} ${getWeekNumber(todayParts)}`;
     const tomorrowWeek = `${DAY_NAMES[tomorrowParts.weekday] || tomorrowParts.weekday} ${getWeekNumber(tomorrowParts)}`;
 
-    const bar = document.createElement('div');
-    bar.className = 'oc-meta-bar';
-    bar.setAttribute('role', 'note');
-    bar.setAttribute('aria-label', 'OC week and pay information');
-    bar.innerHTML = `
+    return `
       <div class="oc-meta-pill"><span class="oc-meta-value">Today: ${todayWeek}</span></div>
       <div class="oc-meta-pill"><span class="oc-meta-value">Tomorrow: ${tomorrowWeek}</span></div>
       <div class="oc-meta-pill"><span class="oc-meta-value">Next Pay: ${payDateParts ? formatPayDate(payDateParts) : 'Unavailable'}</span></div>
     `;
-    return bar;
+  }
+
+  function getPaddleOutlook(date = new Date()) {
+    if (!window.OCPaddleSeason) return [];
+    const today = getTorontoDateParts(date);
+    const serviceLabels = {
+      weekday: 'Weekday paddles', saturday: 'Saturday paddles', sunday: 'Sunday paddles',
+      reduced_week: 'Reduced week paddles', special_service: 'Special service'
+    };
+    return ['Today', 'Tomorrow', 'Next day'].map((label, offset) => {
+      const parts = addDaysParts(today, offset);
+      const serviceDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12));
+      const weekday = parts.weekday === 'Sat' ? 'saturday' : parts.weekday === 'Sun' ? 'sunday' : 'weekday';
+      const serviceDay = window.OCPaddleSeason.winterServiceDay(weekday, serviceDate);
+      return { label, serviceDay, serviceLabel: serviceLabels[serviceDay],
+        dateLabel: `${DAY_NAMES[parts.weekday]}, ${formatPayDate(parts)}`,
+        pending: serviceDay === 'special_service' };
+    });
+  }
+
+  function buildPaddleOutlook() {
+    return getPaddleOutlook().map((day, index) => `
+      <div class="oc-paddle-day${index === 0 ? ' is-today' : ''}" title="${day.dateLabel}">
+        <span class="oc-paddle-day-label">${day.label}</span>
+        <span class="oc-paddle-day-service">${day.serviceLabel}</span>
+        ${day.pending ? '<span class="oc-paddle-day-pending">Paddles pending</span>' : ''}
+      </div>
+    `).join('');
+  }
+
+  function initMetaBarUpdates() {
+    if (!document.getElementById('ocMetaBar')) return;
+    const refresh = () => {
+      document.getElementById('ocMetaDates').innerHTML = buildMetaDates();
+      document.getElementById('ocPaddleOutlook').innerHTML = buildPaddleOutlook();
+    };
+    if (!window.OCPaddleSeason) {
+      const seasonScript = document.createElement('script');
+      seasonScript.src = window.location.protocol === 'file:' ? 'paddle-season.js' : '/paddle-season.js';
+      seasonScript.onload = refresh;
+      document.head.appendChild(seasonScript);
+    }
+    window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
   }
 
   function makeBrandClickable() {
@@ -629,6 +747,7 @@
   ensureHeaderStyles();
   makeBrandClickable();
   injectMetaBar();
+  initMetaBarUpdates();
   injectSiteDisclaimer();
   const supportScript = document.createElement('script');
   supportScript.src = window.location.protocol === 'file:' ? 'support-status.js' : '/support-status.js';
@@ -641,6 +760,7 @@
     getWeekNumber,
     addDaysParts,
     findNextPayDateParts,
+    getPaddleOutlook,
     dismissSupportMessage,
     isSupportMessageDismissed
   };
