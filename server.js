@@ -1419,7 +1419,8 @@ function getPinnedPaddleRunForDay(serviceDay, paddleId, variantId) {
 function getPinnedVariantServiceDaysForPaddle(paddleId, variantId) {
   if (!paddleId || !variantId) return [];
 
-  const currentServiceDay = getOttawaServiceDayKey();
+  const currentServiceDay = variantId === WINTER_PADDLE_VARIANT_ID
+    ? getPaddleServiceDayForDate() : getOttawaServiceDayKey();
   const orderedDays = [currentServiceDay, ...REGULAR_PADDLE_SERVICE_DAYS, ...SPECIAL_PADDLE_SERVICE_DAYS]
     .filter((value, index, list) => [...REGULAR_PADDLE_SERVICE_DAYS, ...SPECIAL_PADDLE_SERVICE_DAYS].includes(value) && list.indexOf(value) === index);
 
@@ -1436,7 +1437,7 @@ async function fetchPaddleTripsForBlock(block) {
     return [];
   }
 
-  const previousServiceDay = getServiceDayKeyForDate(getPreviousOttawaDate(new Date()));
+  const previousServiceDay = getPaddleServiceDayForDate(getPreviousOttawaDate(new Date()));
   const serviceDate = resolved?.carryover && resolved?.serviceDay === previousServiceDay
     ? formatOttawaDate(getPreviousOttawaDate(new Date()))
     : getOttawaServiceDateString();
@@ -1555,7 +1556,7 @@ function getPaddleOptionsForBlock(block) {
     }), 'current');
   }
 
-  const currentServiceDay = getOttawaServiceDayKey();
+  const currentServiceDay = getPaddleServiceDayForDate(referenceDate);
   const baseOrder = new Map([
     ['weekday', 0],
     ['saturday', 1],
@@ -1753,7 +1754,8 @@ function buildPinnedVariantPaddleResponse(block, variantId, requestedDay = '') {
     sourceWarning: run.parse_warnings?.join(' ') || null,
     activeTrip,
     activeBreak,
-    currentServiceDay: getOttawaServiceDayKey(),
+    currentServiceDay: variantId === WINTER_PADDLE_VARIANT_ID
+      ? getPaddleServiceDayForDate(now) : getOttawaServiceDayKey(),
     isLiveDay: Boolean(isCurrentSchedule && (activeTrip || activeBreak)),
     trips: buildBreakAwareRunTrips(run),
   };
@@ -1780,7 +1782,8 @@ function getPinnedVariantPaddleOptionsForBlock(block, variantId) {
     })
     .filter(Boolean);
 
-  const currentServiceDay = getOttawaServiceDayKey();
+  const currentServiceDay = variantId === WINTER_PADDLE_VARIANT_ID
+    ? getPaddleServiceDayForDate() : getOttawaServiceDayKey();
   const baseOrder = new Map([
     ['weekday', 0],
     ['saturday', 1],
@@ -3129,15 +3132,19 @@ async function handleWinterBooking(req, res) {
   const rawBlock = parseBlockFromReq(req);
   if (!validateBlockOrSend(rawBlock, res)) return;
   const rawDay = String(req.query.day || '').trim();
-  const requestedDay = normalizeServiceDay(rawDay);
-  if (rawDay && !['weekday', 'saturday', 'sunday', 'reduced_week'].includes(requestedDay)) {
+  const todayRequested = rawDay.toLowerCase() === 'today';
+  const requestedDay = todayRequested ? getPaddleServiceDayForDate() : normalizeServiceDay(rawDay);
+  if (rawDay && !todayRequested && !['weekday', 'saturday', 'sunday', 'reduced_week'].includes(requestedDay)) {
     return res.status(400).json({ ok: false, error: 'Choose Weekday, Saturday, Sunday, or Reduced Week.' });
   }
   const block = rawBlock;
   const paddleOptions = getPinnedVariantPaddleOptionsForBlock(block, WINTER_PADDLE_VARIANT_ID);
-  const paddle = buildPinnedVariantPaddleResponse(block, WINTER_PADDLE_VARIANT_ID, requestedDay || paddleOptions[0]?.serviceDay || '');
+  const selectedDay = requestedDay || (isWinterActive() ? getPaddleServiceDayForDate() : paddleOptions[0]?.serviceDay || '');
+  const paddle = buildPinnedVariantPaddleResponse(block, WINTER_PADDLE_VARIANT_ID, selectedDay);
   if (!paddle) {
-    return res.status(404).json({ ok: false, error: `Winter paddle not found for ${block}${requestedDay ? ` (${formatServiceDayLabel(requestedDay)})` : ''}.` });
+    return res.status(404).json({ ok: false, error: selectedDay === 'special_service'
+      ? 'December 28 uses special service. The special-service paddles have not been provided yet.'
+      : `Winter paddle not found for ${block}${selectedDay ? ` (${formatServiceDayLabel(selectedDay)})` : ''}.` });
   }
   return res.json({
     ok: true, mode: 'winter-booking', block, paddleOptions, paddle,

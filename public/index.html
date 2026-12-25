@@ -2250,6 +2250,10 @@
       }).format(date).toLowerCase();
     }
 
+    function getCurrentPaddleServiceDayKey(date = new Date()) {
+      return window.OCPaddleSeason.winterServiceDay(getCurrentServiceDayKey(date), date);
+    }
+
     function getCurrentWorkWeekKey(date = new Date()) {
       const today = getOttawaDateString(date);
       const start = new Date(`${WORK_WEEK_ONE_ANCHOR_DATE}T00:00:00Z`);
@@ -2613,7 +2617,7 @@
 
     function getActiveDayTodayWorkEntry(data) {
       if (!data || !data.block) return null;
-      const activeServiceDay = getCurrentServiceDayKey();
+      const activeServiceDay = getCurrentPaddleServiceDayKey();
       const paddleOptions = Array.isArray(data.paddleOptions) ? data.paddleOptions : [];
       const activeOption = paddleOptions.find((option) => String(option.serviceDay || '') === activeServiceDay);
       if (!activeOption) return null;
@@ -5099,7 +5103,7 @@
 
     function buildPaddleDetailHtml(data, options = {}) {
       const inlineMode = Boolean(options.inline);
-      const isActiveServiceDay = String(data.serviceDay || '') === getCurrentServiceDayKey();
+      const isActiveServiceDay = String(data.serviceDay || '') === getCurrentPaddleServiceDayKey();
       const todayWork = readTodayWork();
       const isTodaysWork = Boolean(
         todayWork &&

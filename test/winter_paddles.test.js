@@ -65,6 +65,82 @@ test('winter navigation hides at activation using the same Ottawa date policy', 
   assert.equal(typeof timer, 'function');
 });
 
+test('holiday lookups and the winter default follow the published service calendar', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-25T17:00:00Z') });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const dates = {
+    '2026-12-20': 'sunday', '2026-12-21': 'reduced_week', '2026-12-25': 'sunday',
+    '2026-12-26': 'saturday', '2026-12-27': 'sunday', '2026-12-28': 'special_service',
+    '2026-12-29': 'reduced_week', '2027-01-01': 'sunday', '2027-01-02': 'saturday',
+    '2027-01-03': 'sunday', '2027-01-04': 'weekday', '2027-03-14': 'sunday',
+    '2027-03-15': 'reduced_week', '2027-03-20': 'saturday', '2027-03-21': 'sunday',
+    '2027-03-26': 'sunday', '2027-03-29': 'reduced_week', '2027-03-30': 'weekday',
+  };
+  for (const [date, expected] of Object.entries(dates)) {
+    t.mock.timers.setTime(Date.parse(`${date}T17:00:00Z`));
+    for (const endpoint of ['/api/paddle', '/api/winter-booking']) {
+      for (const suffix of ['', '&day=today']) {
+        const response = await fetch(`${origin}${endpoint}?block=5-01${suffix}`);
+        const result = await response.json();
+        const label = `${date} ${endpoint}${suffix}`;
+        if (expected === 'special_service') {
+          assert.equal(response.status, 404, label);
+          assert.match(result.error, /special-service paddles have not been provided/i, label);
+        } else {
+          assert.equal(response.status, 200, label);
+          const paddle = result.paddle || result;
+          assert.equal(paddle.serviceDay, expected, label);
+          assert.equal(paddle.variantId, 'winter', label);
+          if (result.paddleOptions) assert.equal(result.paddleOptions[0].serviceDay, expected, label);
+        }
+      }
+    }
+  }
+  t.mock.timers.setTime(Date.parse('2026-12-25T17:00:00Z'));
+  const absent = await fetch(`${origin}/api/winter-booking?block=900-200`);
+  assert.equal(absent.status, 404, 'a weekday-only block must not default to regular weekday on Christmas');
+  const preview = await fetch(`${origin}/api/winter-booking?block=900-200&day=weekday`);
+  assert.equal((await preview.json()).paddle.serviceDay, 'weekday', 'explicit schedule previews remain available');
+});
+
+test('holiday Today\'s Work actions use the paddle service day and retain the calendar weekday', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+  const declaration = (name) => {
+    const start = html.indexOf(`    function ${name}(`);
+    assert.ok(start >= 0, name);
+    const next = html.slice(start + 1).search(/\n    (?:async )?function /);
+    return html.slice(start, next < 0 ? undefined : start + 1 + next);
+  };
+  let now;
+  class HolidayDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } }
+  const context = vm.createContext({
+    Date: HolidayDate, Intl, window: { OCPaddleSeason: season }, currentUser: null,
+    normalizeBlockValue: String, formatServiceDayLabel: String,
+    readTodayWork: () => null, buildPaddleSummaryCard: () => '', renderPaddleTrips: () => '',
+    getOttawaDateString: (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(date),
+  });
+  for (const name of ['getCurrentServiceDayKey', 'getCurrentPaddleServiceDayKey', 'getActiveDayTodayWorkEntry', 'buildPaddleDetailHtml']) {
+    vm.runInContext(declaration(name), context);
+  }
+  for (const [date, expected] of [['2026-12-25', 'sunday'], ['2026-12-29', 'reduced_week'], ['2027-03-29', 'reduced_week']]) {
+    now = `${date}T17:00:00Z`;
+    assert.equal(context.getCurrentServiceDayKey(), 'weekday');
+    const entry = context.getActiveDayTodayWorkEntry({ block: '5-01', paddleOptions: [
+      { serviceDay: 'weekday', variantId: 'winter' }, { serviceDay: expected, variantId: 'winter' },
+    ] });
+    assert.equal(entry.serviceDay, expected, date);
+    assert.match(context.buildPaddleDetailHtml({ block: '5-01', serviceDay: expected }), /id="saveTodayWorkBtn"/, date);
+    assert.doesNotMatch(context.buildPaddleDetailHtml({ block: '5-01', serviceDay: 'weekday' }), /id="saveTodayWorkBtn"/, date);
+  }
+  now = '2026-12-25T04:59:59Z';
+  assert.equal(context.getCurrentPaddleServiceDayKey(), 'reduced_week');
+  now = '2026-12-25T05:00:00Z';
+  assert.equal(context.getCurrentPaddleServiceDayKey(), 'sunday');
+});
+
 test('all winter source PDFs were imported with usable trips and weekday AM/PM blocks', () => {
   assert.equal(Object.keys(winter.sources).length, 7);
   for (const source of Object.values(winter.sources)) assert.ok(source.parsed_runs > 0);
