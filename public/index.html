@@ -451,6 +451,48 @@
 
     .link-btn:active { transform: translateY(1px); }
 
+    .paddle-day-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .paddle-day-btn.is-active-today {
+      border-color: rgba(255, 179, 72, 0.4);
+      background: linear-gradient(135deg, rgba(255, 179, 72, 0.09), rgba(15, 18, 24, 0.9));
+      color: var(--oc-white);
+    }
+
+    .paddle-day-btn.is-active-today:hover {
+      border-color: rgba(255, 179, 72, 0.65);
+      background: rgba(255, 179, 72, 0.12);
+    }
+
+    .paddle-day-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(255, 179, 72, 0.25);
+      border-radius: 999px;
+      padding: 3px 7px;
+      background: rgba(255, 179, 72, 0.1);
+      color: #ffcf85;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .paddle-day-status::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
     .header-btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -5393,7 +5435,7 @@
       document.body.style.overflow = '';
     }
 
-    async function showPaddle(block, day, variantId = '') {
+    async function showPaddle(block, day, variantId = '', previewSchedule = false) {
       const previousStatus = statusEl.textContent;
       statusEl.textContent = 'Loading paddle...';
       statusEl.classList.remove('ok', 'warn');
@@ -5402,11 +5444,13 @@
         const params = new URLSearchParams({ block: String(block || '') });
         if (day) params.set('day', String(day));
         if (variantId) params.set('variant', String(variantId));
-        const response = await fetch(`/api/paddle?${params.toString()}`);
-        const data = await response.json();
-        if (!response.ok || !data.ok) {
-          throw new Error(data.error || 'Paddle lookup failed');
+        const endpoint = previewSchedule && variantId === 'winter' ? '/api/winter-booking' : '/api/paddle';
+        const response = await fetch(`${endpoint}?${params.toString()}`);
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || 'Paddle lookup failed');
         }
+        const data = result.paddle || result;
         lastLookup.block = data.block || normalizeBlockValue(block);
         openPaddleModal(data);
         statusEl.textContent = previousStatus || 'Ready';
@@ -5425,15 +5469,23 @@
       const paddleOptions = Array.isArray(options) && options.length
         ? options
         : [{ serviceDay: '', sourceLabel: '', effective: '' }];
+      const activeServiceDay = getCurrentPaddleServiceDayKey();
 
       for (const option of paddleOptions) {
         const button = document.createElement('button');
-        button.className = 'link-btn';
+        button.className = 'link-btn paddle-day-btn';
         button.type = 'button';
         button.textContent = option.buttonLabel || (option.serviceDay
           ? `${formatServiceDayLabel(option.serviceDay)} Paddle`
           : 'Paddle');
-        button.addEventListener('click', () => showPaddle(block, option.serviceDay || '', option.variantId || ''));
+        if (option.serviceDay === activeServiceDay) {
+          button.classList.add('is-active-today');
+          const status = document.createElement('span');
+          status.className = 'paddle-day-status';
+          status.textContent = 'Active today';
+          button.appendChild(status);
+        }
+        button.addEventListener('click', () => showPaddle(block, option.serviceDay || '', option.variantId || '', true));
         wrap.appendChild(button);
       }
 

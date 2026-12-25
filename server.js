@@ -1528,7 +1528,9 @@ function getPaddleOptionsForBlock(block) {
 
   for (const serviceDay of REGULAR_PADDLE_SERVICE_DAYS) {
     const serviceReferenceDate = getReferenceDateForServiceDay(serviceDay, referenceDate);
-    if (beforeSwitch) {
+    if (isWinterActive(referenceDate)) {
+      addOption(serviceDay, getPaddleRunForVariant(WINTER_PADDLE_VARIANT_ID, serviceDay, paddleId), WINTER_PADDLE_VARIANT_ID);
+    } else if (beforeSwitch) {
       addOption(serviceDay, getPaddleRunForVariant('current', serviceDay, paddleId), 'current');
       addOption(serviceDay, getPaddleRunForVariant('april19', serviceDay, paddleId), 'april19');
     } else {
